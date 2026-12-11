@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Калькулятор радиолинии</title>
+</head>
+
+<body>
+  <h1>Калькулятор радиолинии</h1>
+  <div>
+    <label for="frequency">Частота (МГц):</label>
+    <input type="number" id="frequency" value="450">
+  </div>
+  <div>
+    <label for="txPower">Мощность передатчика (dBm):</label>
+    <input type="number" id="txPower" value="37">
+  </div>
+  <div>
+    <label for="txAntennaGain">Коэффициент усиления антенны TX (dBi):</label>
+    <input type="number" id="txAntennaGain" value="6">
+  </div>
+  <div>
+    <label for="rxAntennaGain">Коэффициент усиления антенны RX (dBi):</label>
+    <input type="number" id="rxAntennaGain" value="2">
+  </div>
+  <div>
+    <label for="txLoss">Потери в фидере TX (dB):</label>
+    <input type="number" id="txLoss" value="15">
+  </div>
+  <div>
+    <label for="rxLoss">Потери в фидере RX (dB):</label>
+    <input type="number" id="rxLoss" value="1">
+  </div>
+  <div>
+    <label for="rxThreshold">Чувствительность приемника (dBm):</label>
+    <input type="number" id="rxThreshold" value="-95">
+  </div>
+  <div>
+    <label for="distance">Расстояние (км):</label>
+    <input type="number" id="distance" value="1">
+  </div>
+  <button id="calculateBtn">Рассчитать</button>
+  <div id="out"></div>
+  <script src="script.js"></script>
+</body>
+
+</html>
