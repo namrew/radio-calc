@@ -22,9 +22,10 @@ function linkStatus(margin) {                                                   
 }
 
 const button = document.querySelector('#calculateBtn');
-const output = document.querySelector('#out');
+const results = document.querySelector('#results');
 
-button.addEventListener('click', function() {
+
+button.addEventListener('click', function () {
   const frequency = Number(document.querySelector('#frequency').value);
   const txPower = Number(document.querySelector('#txPower').value);
   const txLoss = Number(document.querySelector('#txLoss').value);
@@ -33,10 +34,22 @@ button.addEventListener('click', function() {
   const rxAntennaGain = Number(document.querySelector('#rxAntennaGain').value);
   const rxThreshold = Number(document.querySelector('#rxThreshold').value);
   const distance = Number(document.querySelector('#distance').value);
+  
+  const rows = [];
+  
 
-  const pathLoss = fspl(distance, frequency);
-  const rxLevel = calcRxLevel(txPower, txLoss, rxLoss, pathLoss, txAntennaGain, rxAntennaGain);
-  const margin = calcMargin(rxLevel, rxThreshold);
-  const status = linkStatus(margin);
-  output.textContent = `Потери за ${distance} км при частоте ${frequency} MHz: ${pathLoss.toFixed(2)} dB, уровень сигнала на приёмнике: ${(rxLevel).toFixed(2)} dBm, запас по мощности: ${(margin).toFixed(2)} dB, статус связи: ${status}`;
+  for (let d = 1; d <= distance; d++) {
+    const pathLoss = fspl(d, frequency);
+    const rxLvl = calcRxLevel(txPower, txLoss, rxLoss, pathLoss, txAntennaGain, rxAntennaGain);
+    const margin = calcMargin(rxLvl, rxThreshold);
+    const status = linkStatus(margin);
+    rows.push({ distance: d, pathLoss: pathLoss, rxLevel: rxLvl, margin, status });
+  }
+  
+  let html = '';
+  for (const row of rows) {
+    html += `<tr><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td>${row.status}</td></tr>`;
+  }
+
+  results.innerHTML = html;
 });

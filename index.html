@@ -43,7 +43,12 @@
     <input type="number" id="distance" value="1">
   </div>
   <button id="calculateBtn">Рассчитать</button>
-  <div id="out"></div>
+  <table>
+    <thead>
+      <tr><th>Расстояние, км</th><th>Потери, дБ</th><th>Уровень Rx, дБм</th><th>Запас, дБ</th><th>Статус</th></tr>
+    </thead>
+    <tbody id="results"></tbody>
+  </table>
   <script src="script.js"></script>
 </body>
 
