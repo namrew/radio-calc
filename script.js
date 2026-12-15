@@ -21,6 +21,16 @@ function linkStatus(margin) {                                                   
   }
 }
 
+function cssClass(margin) {                                                                     //Определение класса тега статуса связи на основе запаса по мощности
+  if (margin < 0) {
+    return 'badLink';
+  } else if (margin < 10) {
+    return 'weakLink';
+  } else {
+    return 'goodLink';
+  }
+}
+
 const button = document.querySelector('#calculateBtn');
 const results = document.querySelector('#results');
 
@@ -34,21 +44,22 @@ button.addEventListener('click', function () {
   const rxAntennaGain = Number(document.querySelector('#rxAntennaGain').value);
   const rxThreshold = Number(document.querySelector('#rxThreshold').value);
   const distance = Number(document.querySelector('#distance').value);
-  
+
   const rows = [];
-  
+
 
   for (let d = 1; d <= distance; d++) {
     const pathLoss = fspl(d, frequency);
     const rxLvl = calcRxLevel(txPower, txLoss, rxLoss, pathLoss, txAntennaGain, rxAntennaGain);
     const margin = calcMargin(rxLvl, rxThreshold);
     const status = linkStatus(margin);
-    rows.push({ distance: d, pathLoss: pathLoss, rxLevel: rxLvl, margin, status });
+    const cssStatusClass = cssClass(margin);
+    rows.push({ cssStatusClass, distance: d, pathLoss: pathLoss, rxLevel: rxLvl, margin, status });
   }
-  
+
   let html = '';
   for (const row of rows) {
-    html += `<tr><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td>${row.status}</td></tr>`;
+    html += `<tr class="${row.cssStatusClass}"><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td class="status">${row.status}</td></tr>`;
   }
 
   results.innerHTML = html;

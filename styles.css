@@ -25,6 +25,7 @@ button {
 
 button:hover {
   border: 4px solid #83ff93;
+  color: #83ff93;
 }
 
 table {
@@ -35,14 +36,40 @@ table {
 
 th {
   border: 3px solid #ccc;
+  padding: 8px;
+  background-color: #f2f2f2;
 }
 
 td {
-  border: 1px solid #ccc;
+  border: 3px solid #ccc;
   padding: 4px;
+  text-align: right;
+}
+
+.status {
   text-align: left;
 }
 
-tbody tr:nth-child(even) {
-  background-color: #f2f2f2;
+.goodLink {
+  background-color: #b8ffc9;
+}
+
+.weakLink {
+  background-color: #fff0c0;
+}
+
+.badLink {
+  background-color: #ffa6a6;
+}
+
+.goodLink:nth-child(even) {
+  background-color: #d7ffe0;
+}
+
+.weakLink:nth-child(even) {
+  background-color: #fff8df;
+}
+
+.badLink:nth-child(even) {
+  background-color: #ffb4b4;
 }
