@@ -33,6 +33,7 @@ function cssClass(margin) {                                                     
 
 const button = document.querySelector('#calculateBtn');
 const results = document.querySelector('#results');
+const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
 
 
 button.addEventListener('click', function () {
@@ -44,9 +45,22 @@ button.addEventListener('click', function () {
   const rxAntennaGain = Number(document.querySelector('#rxAntennaGain').value);
   const rxThreshold = Number(document.querySelector('#rxThreshold').value);
   const distance = Number(document.querySelector('#distance').value);
-
+  
   const rows = [];
+  
+  
+  function findMaxDistance() {                                           //Определение максимальной дальности связи
+    let distanceKm = 1;
+    let maxDistanceKm = 0;
+  
+    while (calcRxLevel(txPower, txLoss, rxLoss, fspl(distanceKm, frequency), txAntennaGain, rxAntennaGain) >= rxThreshold) {
+      maxDistanceKm = distanceKm;
+      distanceKm++;
+    }
+    return maxDistanceKm;
+  }
 
+  maxDistanceOutput.textContent = findMaxDistance();
 
   for (let d = 1; d <= distance; d++) {
     const pathLoss = fspl(d, frequency);
