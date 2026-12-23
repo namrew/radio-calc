@@ -9,6 +9,7 @@ body {
 
 .field {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   margin-bottom: 10px;
 }
@@ -83,4 +84,8 @@ footer {
 
 .badLink:nth-child(even) {
   background-color: #ffb4b4;
+}
+
+.table-wrapper {
+  overflow-x: auto;
 }

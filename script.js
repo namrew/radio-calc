@@ -57,7 +57,7 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
   }
   
   if (rxLoss < 0 || rxLoss > 80) {
-    return 'Потери фидера приёмника должно быть от 0 до 80';
+    return 'Потери фидера приёмника должны быть от 0 до 80';
   }
   
   if (txAntennaGain < -10 || txAntennaGain > 100) {
@@ -65,7 +65,7 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
   }
   
   if (rxAntennaGain < -10 || rxAntennaGain > 100) {
-    return 'Усиление антенны приёмника должны быть от -10 до 100';
+    return 'Усиление антенны приёмника должно быть от -10 до 100';
   }
 
   if (rxThreshold > 0 || rxThreshold < -160) {
