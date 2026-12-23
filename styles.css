@@ -28,6 +28,10 @@ button:hover {
   color: #83ff93;
 }
 
+.errorOutPut {
+  color: #ff0000;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
