@@ -42,7 +42,14 @@
     <label for="distance">Расстояние (1..1000 км):</label>
     <input type="number" id="distance" value="1">
   </div>
-  <button id="calculateBtn">Рассчитать</button>
+  <div class="field">
+    <label for="locationName">Название линии:</label>
+    <input type="text" id="locationName" placeholder="База - Карьер">
+  </div>
+  <div class="buttons">
+    <button id="calculateBtn">Рассчитать</button>
+    <button id="saveBtn">Сохранить</button>
+  </div>
   <div>
     <p id="errorOutPut" class="errorOutPut"></p>
   </div>

@@ -29,6 +29,11 @@ button:hover {
   color: #83ff93;
 }
 
+.buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
 .errorOutPut {
   color: #ff0000;
 }

@@ -5,9 +5,9 @@ function fspl(distanceKm, freqMHz) {                                            
 
 function findMaxDistance(maxPathLoss, frequency) {                                           //Определение максимальной дальности связи
   const exponent = (maxPathLoss - 20 * Math.log10(frequency) - 32.44) / 20;
-  
+
   const maxDistanceKm = Math.floor(Math.pow(10, exponent));
-  
+
   return maxDistanceKm;
 }
 
@@ -43,27 +43,27 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
   if (frequency <= 0) {
     return 'Частота должна быть > 0';
   }
-  
+
   if (distance < 1 || distance > 1000) {
     return 'Дистанция должна быть от 1 до 1000 км';
   }
-  
+
   if (txPower > 100 || txPower < -60) {
     return 'Мощность передатчика должна быть от -60 до 100';
   }
-  
+
   if (txLoss < 0 || txLoss > 80) {
     return 'Потери фидера передатчика должны быть от 0 до 80';
   }
-  
+
   if (rxLoss < 0 || rxLoss > 80) {
     return 'Потери фидера приёмника должны быть от 0 до 80';
   }
-  
+
   if (txAntennaGain < -10 || txAntennaGain > 100) {
     return 'Усиление антенны передатчика должно быть от -10 до 100';
   }
-  
+
   if (rxAntennaGain < -10 || rxAntennaGain > 100) {
     return 'Усиление антенны приёмника должно быть от -10 до 100';
   }
@@ -71,17 +71,22 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
   if (rxThreshold > 0 || rxThreshold < -160) {
     return 'Порог чувствительности приёмника должен быть от -160 до 0';
   }
-  
+
   return '';
 }
 
-const button = document.querySelector('#calculateBtn');
+const calcButton = document.querySelector('#calculateBtn');
+const saveButton = document.querySelector('#saveBtn');
 const results = document.querySelector('#results');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
 
 
-button.addEventListener('click', function () {
+const savedLinks = [];
+let lastResult = null;
+
+
+calcButton.addEventListener('click', function () {                                               //Обработчик 'Рассчитать'
   const frequency = Number(document.querySelector('#frequency').value);
   const txPower = Number(document.querySelector('#txPower').value);
   const txLoss = Number(document.querySelector('#txLoss').value);
@@ -90,23 +95,25 @@ button.addEventListener('click', function () {
   const rxAntennaGain = Number(document.querySelector('#rxAntennaGain').value);
   const rxThreshold = Number(document.querySelector('#rxThreshold').value);
   const distance = Number(document.querySelector('#distance').value);
-  
+
   const error = validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGain, rxAntennaGain, rxThreshold);
-  
+
   const rows = [];
-  
+
   if (error) {
     errorOutPut.textContent = error;
     results.innerHTML = '';
     maxDistanceOutput.textContent = '';
+    lastResult = null;
     return;
   }
-  
+
   errorOutPut.textContent = '';
-  
+
   const maxPathLoss = txPower - txLoss - rxLoss + txAntennaGain + rxAntennaGain - rxThreshold;
-  
-  maxDistanceOutput.textContent = findMaxDistance(maxPathLoss, frequency);
+  const maxDistance = findMaxDistance(maxPathLoss, frequency);
+
+  maxDistanceOutput.textContent = maxDistance;
 
   for (let d = 1; d <= distance; d++) {
     const pathLoss = fspl(d, frequency);
@@ -114,7 +121,15 @@ button.addEventListener('click', function () {
     const margin = calcMargin(rxLvl, rxThreshold);
     const status = linkStatus(margin);
     const cssStatusClass = cssClass(margin);
-    rows.push({ cssStatusClass, distance: d, pathLoss: pathLoss, rxLevel: rxLvl, margin, status });
+
+    rows.push({
+      cssStatusClass,
+      distance: d,
+      pathLoss: pathLoss,
+      rxLevel: rxLvl,
+      margin,
+      status
+    });
   }
 
   let html = '';
@@ -123,4 +138,23 @@ button.addEventListener('click', function () {
   }
 
   results.innerHTML = html;
+
+  lastResult = {
+    frequency: frequency,
+    txPower: txPower,
+    maxDistanceKm: maxDistance,
+  };
+
+});
+
+
+saveButton.addEventListener('click', function () {
+  if (lastResult === null) {
+    errorOutPut.textContent = 'Сначала рассчитайте линию';
+    return;
+  }
+
+  const locationName = document.querySelector('#locationName').value;
+
+  savedLinks.push({ name: locationName, ...lastResult});
 });
