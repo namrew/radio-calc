@@ -79,6 +79,10 @@ footer {
   background-color: #ffa6a6;
 }
 
+.cssSavedLink {
+  background-color: #ffffff;
+}
+
 .goodLink:nth-child(even) {
   background-color: #d7ffe0;
 }
@@ -89,6 +93,10 @@ footer {
 
 .badLink:nth-child(even) {
   background-color: #ffb4b4;
+}
+
+.cssSavedLink:nth-child(even) {
+  background-color: #eef8f7;
 }
 
 .table-wrapper {

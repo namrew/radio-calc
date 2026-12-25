@@ -78,9 +78,9 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
 const calcButton = document.querySelector('#calculateBtn');
 const saveButton = document.querySelector('#saveBtn');
 const results = document.querySelector('#results');
+const saveResults = document.querySelector('#saveResults');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
-
 
 const savedLinks = [];
 let lastResult = null;
@@ -109,10 +109,10 @@ calcButton.addEventListener('click', function () {                              
   }
 
   errorOutPut.textContent = '';
-
+  
   const maxPathLoss = txPower - txLoss - rxLoss + txAntennaGain + rxAntennaGain - rxThreshold;
   const maxDistance = findMaxDistance(maxPathLoss, frequency);
-
+  
   maxDistanceOutput.textContent = maxDistance;
 
   for (let d = 1; d <= distance; d++) {
@@ -121,7 +121,7 @@ calcButton.addEventListener('click', function () {                              
     const margin = calcMargin(rxLvl, rxThreshold);
     const status = linkStatus(margin);
     const cssStatusClass = cssClass(margin);
-
+    
     rows.push({
       cssStatusClass,
       distance: d,
@@ -131,20 +131,20 @@ calcButton.addEventListener('click', function () {                              
       status
     });
   }
-
+  
   let html = '';
   for (const row of rows) {
     html += `<tr class="${row.cssStatusClass}"><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td class="status">${row.status}</td></tr>`;
   }
-
+  
   results.innerHTML = html;
-
+  
   lastResult = {
     frequency: frequency,
     txPower: txPower,
     maxDistanceKm: maxDistance,
   };
-
+  
 });
 
 
@@ -153,8 +153,23 @@ saveButton.addEventListener('click', function () {
     errorOutPut.textContent = 'Сначала рассчитайте линию';
     return;
   }
+  
+  const locationName = document.querySelector('#locationName').value.trim();
+  
+  if (locationName === '') {
+    errorOutPut.textContent = 'Введите название линии';
+    return;
+  }
+  
+  errorOutPut.textContent = '';
 
-  const locationName = document.querySelector('#locationName').value;
+  savedLinks.push({ name: locationName, ...lastResult });
+  
+  let html = '';
+  
+  for (const link of savedLinks) {
+    html += `<tr class="cssSavedLink"><td>${link.name}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
+  }
 
-  savedLinks.push({ name: locationName, ...lastResult});
+  saveResults.innerHTML = html;
 });
