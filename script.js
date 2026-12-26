@@ -76,13 +76,20 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
 }
 
 function renderSavedLinks() {
+
   const sortedLinks = [...savedLinks].sort(function (a, b) {
     return b.maxDistanceKm - a.maxDistanceKm;
   });
 
+  const minDistance = Number(document.querySelector('#minDistance').value);
+
+  const visibleLinks = sortedLinks.filter(function (savedLink) {
+    return savedLink.maxDistanceKm >= minDistance;
+  });
+
   let html = '';
 
-  for (const link of sortedLinks) {
+  for (const link of visibleLinks) {
     html += `<tr class="cssSavedLink"><td>${link.name}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
   }
 
@@ -182,3 +189,6 @@ saveButton.addEventListener('click', function () {                              
   renderSavedLinks();
 
 });
+
+
+document.querySelector('#minDistance').addEventListener('input', renderSavedLinks);
