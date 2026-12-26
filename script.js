@@ -75,6 +75,20 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
   return '';
 }
 
+function renderSavedLinks() {
+  const sortedLinks = [...savedLinks].sort(function (a, b) {
+    return b.maxDistanceKm - a.maxDistanceKm;
+  });
+
+  let html = '';
+
+  for (const link of sortedLinks) {
+    html += `<tr class="cssSavedLink"><td>${link.name}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
+  }
+
+  saveResults.innerHTML = html;
+}
+
 const calcButton = document.querySelector('#calculateBtn');
 const saveButton = document.querySelector('#saveBtn');
 const results = document.querySelector('#results');
@@ -165,15 +179,6 @@ saveButton.addEventListener('click', function () {                              
 
   savedLinks.push({ name: locationName, ...lastResult });
 
-  const sortedLinks = [...savedLinks].sort(function (a, b) {
-    return b.maxDistanceKm - a.maxDistanceKm;
-});
-  
-  let html = '';
+  renderSavedLinks();
 
-for (const link of sortedLinks) {
-  html += `<tr class="cssSavedLink"><td>${link.name}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
-}
-
-saveResults.innerHTML = html;
 });
