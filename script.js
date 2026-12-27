@@ -90,10 +90,18 @@ function renderSavedLinks() {
   let html = '';
 
   for (const link of visibleLinks) {
-    html += `<tr class="cssSavedLink"><td>${link.name}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
+    html += `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
   }
 
   saveResults.innerHTML = html;
+}
+
+function escapeHtml(text) {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 }
 
 const calcButton = document.querySelector('#calculateBtn');
