@@ -87,13 +87,11 @@ function renderSavedLinks() {
     return savedLink.maxDistanceKm >= minDistance;
   });
 
-  let html = '';
+  const rowsHtml = visibleLinks.map(function (link) {
+    return `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`;
+  });
 
-  for (const link of visibleLinks) {
-    html += `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`
-  }
-
-  saveResults.innerHTML = html;
+  saveResults.innerHTML = rowsHtml.join('');
 }
 
 function escapeHtml(text) {
