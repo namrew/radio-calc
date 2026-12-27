@@ -106,9 +106,9 @@ function loadSavedLinks() {
   const text = localStorage.getItem('savedLinks');
 
   if (text === null) {
-    return savedLinks
+    return savedLinks;
   } else {
-    JSON.parse(text)
+    return JSON.parse(text)
   };
 }
 
