@@ -102,6 +102,16 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;');
 }
 
+function loadSavedLinks() {
+  const text = localStorage.getItem('savedLinks');
+
+  if (text === null) {
+    return savedLinks
+  } else {
+    JSON.parse(text)
+  };
+}
+
 const calcButton = document.querySelector('#calculateBtn');
 const saveButton = document.querySelector('#saveBtn');
 const results = document.querySelector('#results');
@@ -109,7 +119,7 @@ const saveResults = document.querySelector('#saveResults');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
 
-const savedLinks = [];
+const savedLinks = loadSavedLinks();
 let lastResult = null;
 
 
@@ -192,9 +202,13 @@ saveButton.addEventListener('click', function () {                              
 
   savedLinks.push({ name: locationName, ...lastResult });
 
+  localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
+
   renderSavedLinks();
 
 });
 
 
 document.querySelector('#minDistance').addEventListener('input', renderSavedLinks);
+
+renderSavedLinks();
