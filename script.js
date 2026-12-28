@@ -88,7 +88,7 @@ function renderSavedLinks() {
   });
 
   const rowsHtml = visibleLinks.map(function (link) {
-    return `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td></tr>`;
+    return `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td><td><button class="deleteBtn">Удалить</button></td></tr>`;
   });
 
   saveResults.innerHTML = rowsHtml.join('');
