@@ -112,12 +112,22 @@ function loadSavedLinks() {
   };
 }
 
+async function getElevation(latitude, longitude) {
+  const url = `https://api.open-meteo.com/v1/elevation?latitude=${latitude}&longitude=${longitude}`;
+  const response = await fetch(url);
+  const data = await response.json();
+  
+  return data.elevation[0];
+}
+
 const calcButton = document.querySelector('#calculateBtn');
 const saveButton = document.querySelector('#saveBtn');
+const elevationButton = document.querySelector('#elevationBtn');
 const results = document.querySelector('#results');
 const saveResults = document.querySelector('#saveResults');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
+const elevationOutput = document.querySelector('#elevationOutput');
 
 let savedLinks = loadSavedLinks();
 let lastResult = null;
@@ -132,11 +142,11 @@ calcButton.addEventListener('click', function () {                              
   const rxAntennaGain = Number(document.querySelector('#rxAntennaGain').value);
   const rxThreshold = Number(document.querySelector('#rxThreshold').value);
   const distance = Number(document.querySelector('#distance').value);
-
+  
   const error = validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGain, rxAntennaGain, rxThreshold);
-
+  
   const rows = [];
-
+  
   if (error) {
     errorOutPut.textContent = error;
     results.innerHTML = '';
@@ -144,21 +154,21 @@ calcButton.addEventListener('click', function () {                              
     lastResult = null;
     return;
   }
-
+  
   errorOutPut.textContent = '';
-
+  
   const maxPathLoss = txPower - txLoss - rxLoss + txAntennaGain + rxAntennaGain - rxThreshold;
   const maxDistance = findMaxDistance(maxPathLoss, frequency);
-
+  
   maxDistanceOutput.textContent = maxDistance;
-
+  
   for (let d = 1; d <= distance; d++) {
     const pathLoss = fspl(d, frequency);
     const rxLvl = calcRxLevel(txPower, txLoss, rxLoss, pathLoss, txAntennaGain, rxAntennaGain);
     const margin = calcMargin(rxLvl, rxThreshold);
     const status = linkStatus(margin);
     const cssStatusClass = cssClass(margin);
-
+    
     rows.push({
       cssStatusClass,
       distance: d,
@@ -168,7 +178,7 @@ calcButton.addEventListener('click', function () {                              
       status
     });
   }
-
+  
   let html = '';
   for (const row of rows) {
     html += `<tr class="${row.cssStatusClass}"><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td class="status">${row.status}</td></tr>`;
@@ -181,7 +191,7 @@ calcButton.addEventListener('click', function () {                              
     txPower: txPower,
     maxDistanceKm: maxDistance,
   };
-
+  
 });
 
 
@@ -190,34 +200,34 @@ saveButton.addEventListener('click', function () {                              
     errorOutPut.textContent = 'Сначала рассчитайте линию';
     return;
   }
-
+  
   const locationName = document.querySelector('#locationName').value.trim();
-
+  
   if (locationName === '') {
     errorOutPut.textContent = 'Введите название линии';
     return;
   }
-
+  
   errorOutPut.textContent = '';
-
+  
   savedLinks.push({ id: Date.now(), name: locationName, ...lastResult });
-
+  
   localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
-
+  
   renderSavedLinks();
-
+  
 });
 
 
 saveResults.addEventListener('click', function (event) {
   const id = Number(event.target.dataset.id);
-
+  
   savedLinks = savedLinks.filter(function (link) {
     return link.id !== id;
   });
-
+  
   localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
-
+  
   renderSavedLinks();
 });
 
@@ -225,3 +235,13 @@ saveResults.addEventListener('click', function (event) {
 document.querySelector('#minDistance').addEventListener('input', renderSavedLinks);
 
 renderSavedLinks();
+
+
+elevationButton.addEventListener('click', async function () {
+  const latitude = Number(document.querySelector('#latitude').value);
+  const longitude = Number(document.querySelector('#longitude').value);
+
+  const elevation = await getElevation(latitude, longitude);
+  
+  elevationOutput.textContent = elevation;
+});
