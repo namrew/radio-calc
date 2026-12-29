@@ -88,7 +88,7 @@ function renderSavedLinks() {
   });
 
   const rowsHtml = visibleLinks.map(function (link) {
-    return `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td><td><button class="deleteBtn">Удалить</button></td></tr>`;
+    return `<tr class="cssSavedLink"><td>${escapeHtml(link.name)}</td><td>${link.frequency}</td><td>${link.txPower}</td><td>${link.maxDistanceKm}</td><td><button data-id="${link.id}" class="deleteBtn">Удалить</button></td></tr>`;
   });
 
   saveResults.innerHTML = rowsHtml.join('');
@@ -119,7 +119,7 @@ const saveResults = document.querySelector('#saveResults');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
 
-const savedLinks = loadSavedLinks();
+let savedLinks = loadSavedLinks();
 let lastResult = null;
 
 
@@ -200,12 +200,25 @@ saveButton.addEventListener('click', function () {                              
 
   errorOutPut.textContent = '';
 
-  savedLinks.push({ name: locationName, ...lastResult });
+  savedLinks.push({ id: Date.now(), name: locationName, ...lastResult });
 
   localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
 
   renderSavedLinks();
 
+});
+
+
+saveResults.addEventListener('click', function (event) {
+  const id = Number(event.target.dataset.id);
+
+  savedLinks = savedLinks.filter(function (link) {
+    return link.id !== id;
+  });
+
+  localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
+
+  renderSavedLinks();
 });
 
 
