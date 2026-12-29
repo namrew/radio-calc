@@ -91,11 +91,11 @@
   </div>
   <h2>Высота площадки</h2>
   <div class="field">
-    <label for="latitude">Широта:</label>
+    <label for="latitude">Широта (-90.. 90):</label>
     <input type="number" id="latitude" value="55.75">
   </div>
   <div class="field">
-    <label for="longitude">Долгота:</label>
+    <label for="longitude">Долгота (-180..180):</label>
     <input type="number" id="longitude" value="37.62">
   </div>
   <div class="buttons">
@@ -104,6 +104,7 @@
   <div>
     <p>Высота: <span id="elevationOutput"></span> м</p>
   </div>
+  <p id="elevationError" class="errorOutPut"></p>
   <footer>
     <p><a href="mailto:k.verman@mail.ru" class="link">Почта</a></p>
     <p><a href="https://t.me/Kototous" class="link">Телеграм</a></p>

@@ -75,6 +75,35 @@ function validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGa
   return '';
 }
 
+function validateCoordinates(latitudeText, longitudeText) {
+  if (latitudeText === '' && longitudeText === '') {
+    return 'Введите широту и долготу';
+  }
+  if (latitudeText === '') {
+    return 'Введите широту';
+  }
+  if (longitudeText === '') {
+    return 'Введите долготу';
+  }
+
+  const latitude = Number(latitudeText);
+  const longitude = Number(longitudeText);
+
+  if (latitude < -90 || latitude > 90) {
+    return 'Широта должна быть от -90 до 90';
+  }
+
+  if (longitude < -180 || longitude > 180) {
+    return 'Долгота должна быть от -180 до 180';
+  }
+
+  if (latitude === 0 || longitude === 0) {
+    return '';
+  }
+
+  return '';
+}
+
 function renderSavedLinks() {
 
   const sortedLinks = [...savedLinks].sort(function (a, b) {
@@ -128,6 +157,7 @@ const saveResults = document.querySelector('#saveResults');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
 const elevationOutput = document.querySelector('#elevationOutput');
+const elevationError = document.querySelector('#elevationError');
 
 let savedLinks = loadSavedLinks();
 let lastResult = null;
@@ -183,9 +213,9 @@ calcButton.addEventListener('click', function () {                              
   for (const row of rows) {
     html += `<tr class="${row.cssStatusClass}"><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td class="status">${row.status}</td></tr>`;
   }
-
+  
   results.innerHTML = html;
-
+  
   lastResult = {
     frequency: frequency,
     txPower: txPower,
@@ -237,11 +267,20 @@ document.querySelector('#minDistance').addEventListener('input', renderSavedLink
 renderSavedLinks();
 
 
-elevationButton.addEventListener('click', async function () {
-  const latitude = Number(document.querySelector('#latitude').value);
-  const longitude = Number(document.querySelector('#longitude').value);
+elevationButton.addEventListener('click', async function () {                                     //Узнать высоту
+  const latitudeText = document.querySelector('#latitude').value;
+  const longitudeText = document.querySelector('#longitude').value;
+  const error = validateCoordinates(latitudeText, longitudeText);
+  
+  if (error) {
+    elevationError.textContent = error;
+    elevationError.textContent = '';
+    return;
+  } 
+  
+  elevationError.textContent = '';
 
-  const elevation = await getElevation(latitude, longitude);
+  const elevation = await getElevation(latitudeText, longitudeText);
   
   elevationOutput.textContent = elevation;
 });
