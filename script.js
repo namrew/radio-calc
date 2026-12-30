@@ -97,10 +97,6 @@ function validateCoordinates(latitudeText, longitudeText) {
     return 'Долгота должна быть от -180 до 180';
   }
 
-  if (latitude === 0 || longitude === 0) {
-    return '';
-  }
-
   return '';
 }
 
@@ -156,7 +152,7 @@ const results = document.querySelector('#results');
 const saveResults = document.querySelector('#saveResults');
 const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
-const elevationOutput = document.querySelector('#elevationOutput');
+const elevationOutPut = document.querySelector('#elevationOutPut');
 const elevationError = document.querySelector('#elevationError');
 
 let savedLinks = loadSavedLinks();
@@ -272,15 +268,20 @@ elevationButton.addEventListener('click', async function () {                   
   const longitudeText = document.querySelector('#longitude').value;
   const error = validateCoordinates(latitudeText, longitudeText);
   
+  elevationOutPut.textContent = '';
+
   if (error) {
     elevationError.textContent = error;
-    elevationError.textContent = '';
     return;
   } 
   
   elevationError.textContent = '';
-
-  const elevation = await getElevation(latitudeText, longitudeText);
   
-  elevationOutput.textContent = elevation;
+  try {
+    const elevation = await getElevation(latitudeText, longitudeText);
+    elevationOutPut.textContent = elevation;
+  } catch (err) {
+    elevationError.textContent = 'Не удалось получить высоту';
+  }
+  
 });
