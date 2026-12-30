@@ -245,7 +245,7 @@ saveButton.addEventListener('click', function () {                              
 });
 
 
-saveResults.addEventListener('click', function (event) {
+saveResults.addEventListener('click', function (event) {                                            //Обработчик 'Удалить'
   const id = Number(event.target.dataset.id);
   
   savedLinks = savedLinks.filter(function (link) {
@@ -276,12 +276,18 @@ elevationButton.addEventListener('click', async function () {                   
   } 
   
   elevationError.textContent = '';
+
+  elevationButton.disabled = true;
+  elevationButton.textContent = 'Загрузка';
   
-  try {
+  try {                                                                                           //Проверка на оффлайн
     const elevation = await getElevation(latitudeText, longitudeText);
     elevationOutPut.textContent = elevation;
   } catch (err) {
     elevationError.textContent = 'Не удалось получить высоту';
+  } finally {
+    elevationButton.disabled = false;
+    elevationButton.textContent = 'Узнать высоту';
   }
   
 });
