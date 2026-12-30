@@ -3,6 +3,18 @@ function fspl(distanceKm, freqMHz) {                                            
   return 20 * Math.log10(distanceKm) + 20 * Math.log10(freqMHz) + 32.44;
 }
 
+function toRadians(degrees) {
+  return degrees * Math.PI / 180;
+}
+
+function calcDistanceKm(lat1, lon1, lat2, lon2) {
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+  
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(a ** (1/2));
+}
+
 function findMaxDistance(maxPathLoss, frequency) {                                           //Определение максимальной дальности связи
   const exponent = (maxPathLoss - 20 * Math.log10(frequency) - 32.44) / 20;
 
