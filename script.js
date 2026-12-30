@@ -140,6 +140,11 @@ function loadSavedLinks() {
 async function getElevation(latitude, longitude) {
   const url = `https://api.open-meteo.com/v1/elevation?latitude=${latitude}&longitude=${longitude}`;
   const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Сервис высот ответил: ${response.status}`)
+  }
+
   const data = await response.json();
   
   return data.elevation[0];
@@ -285,6 +290,7 @@ elevationButton.addEventListener('click', async function () {                   
     elevationOutPut.textContent = elevation;
   } catch (err) {
     elevationError.textContent = 'Не удалось получить высоту';
+    console.error(err);
   } finally {
     elevationButton.disabled = false;
     elevationButton.textContent = 'Узнать высоту';
