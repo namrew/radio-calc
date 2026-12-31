@@ -10,9 +10,9 @@ function toRadians(degrees) {
 function calcDistanceKm(lat1, lon1, lat2, lon2) {
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
-  
+
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6371 * Math.asin(a ** (1/2));
+  return 2 * 6371 * Math.asin(a ** (1 / 2));
 }
 
 function findMaxDistance(maxPathLoss, frequency) {                                           //Определение максимальной дальности связи
@@ -158,7 +158,7 @@ async function getElevation(latitude, longitude) {
   }
 
   const data = await response.json();
-  
+
   return data.elevation[0];
 }
 
@@ -171,6 +171,9 @@ const errorOutPut = document.querySelector('#errorOutPut');
 const maxDistanceOutput = document.querySelector('#maxDistanceOutput');
 const elevationOutPut = document.querySelector('#elevationOutPut');
 const elevationError = document.querySelector('#elevationError');
+const pathButton = document.querySelector('#pathBtn');
+const pathDistance = document.querySelector('#pathDistance');
+const pathError = document.querySelector('#pathError');
 
 let savedLinks = loadSavedLinks();
 let lastResult = null;
@@ -185,11 +188,11 @@ calcButton.addEventListener('click', function () {                              
   const rxAntennaGain = Number(document.querySelector('#rxAntennaGain').value);
   const rxThreshold = Number(document.querySelector('#rxThreshold').value);
   const distance = Number(document.querySelector('#distance').value);
-  
+
   const error = validateInput(frequency, distance, txPower, txLoss, rxLoss, txAntennaGain, rxAntennaGain, rxThreshold);
-  
+
   const rows = [];
-  
+
   if (error) {
     errorOutPut.textContent = error;
     results.innerHTML = '';
@@ -197,21 +200,21 @@ calcButton.addEventListener('click', function () {                              
     lastResult = null;
     return;
   }
-  
+
   errorOutPut.textContent = '';
-  
+
   const maxPathLoss = txPower - txLoss - rxLoss + txAntennaGain + rxAntennaGain - rxThreshold;
   const maxDistance = findMaxDistance(maxPathLoss, frequency);
-  
+
   maxDistanceOutput.textContent = maxDistance;
-  
+
   for (let d = 1; d <= distance; d++) {
     const pathLoss = fspl(d, frequency);
     const rxLvl = calcRxLevel(txPower, txLoss, rxLoss, pathLoss, txAntennaGain, rxAntennaGain);
     const margin = calcMargin(rxLvl, rxThreshold);
     const status = linkStatus(margin);
     const cssStatusClass = cssClass(margin);
-    
+
     rows.push({
       cssStatusClass,
       distance: d,
@@ -221,20 +224,20 @@ calcButton.addEventListener('click', function () {                              
       status
     });
   }
-  
+
   let html = '';
   for (const row of rows) {
     html += `<tr class="${row.cssStatusClass}"><td>${row.distance}</td><td>${row.pathLoss.toFixed(2)}</td><td>${row.rxLevel.toFixed(2)}</td><td>${row.margin.toFixed(2)}</td><td class="status">${row.status}</td></tr>`;
   }
-  
+
   results.innerHTML = html;
-  
+
   lastResult = {
     frequency: frequency,
     txPower: txPower,
     maxDistanceKm: maxDistance,
   };
-  
+
 });
 
 
@@ -243,34 +246,34 @@ saveButton.addEventListener('click', function () {                              
     errorOutPut.textContent = 'Сначала рассчитайте линию';
     return;
   }
-  
+
   const locationName = document.querySelector('#locationName').value.trim();
-  
+
   if (locationName === '') {
     errorOutPut.textContent = 'Введите название линии';
     return;
   }
-  
+
   errorOutPut.textContent = '';
-  
+
   savedLinks.push({ id: Date.now(), name: locationName, ...lastResult });
-  
+
   localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
-  
+
   renderSavedLinks();
-  
+
 });
 
 
 saveResults.addEventListener('click', function (event) {                                            //Обработчик 'Удалить'
   const id = Number(event.target.dataset.id);
-  
+
   savedLinks = savedLinks.filter(function (link) {
     return link.id !== id;
   });
-  
+
   localStorage.setItem('savedLinks', JSON.stringify(savedLinks));
-  
+
   renderSavedLinks();
 });
 
@@ -284,19 +287,19 @@ elevationButton.addEventListener('click', async function () {                   
   const latitudeText = document.querySelector('#latitude').value;
   const longitudeText = document.querySelector('#longitude').value;
   const error = validateCoordinates(latitudeText, longitudeText);
-  
+
   elevationOutPut.textContent = '';
 
   if (error) {
     elevationError.textContent = error;
     return;
-  } 
-  
+  }
+
   elevationError.textContent = '';
 
   elevationButton.disabled = true;
   elevationButton.textContent = 'Загрузка';
-  
+
   try {                                                                                           //Проверка на оффлайн
     const elevation = await getElevation(latitudeText, longitudeText);
     elevationOutPut.textContent = elevation;
@@ -307,5 +310,32 @@ elevationButton.addEventListener('click', async function () {                   
     elevationButton.disabled = false;
     elevationButton.textContent = 'Узнать высоту';
   }
-  
+
+});
+
+
+pathButton.addEventListener('click', function () {
+  const latitudeA = document.querySelector('#siteALat').value;
+  const longitudeA = document.querySelector('#siteALon').value;
+  const latitudeB = document.querySelector('#siteBLat').value;
+  const longitudeB = document.querySelector('#siteBLon').value;
+
+  pathDistance.textContent = '';
+  pathError.textContent = '';
+
+  const errorA = validateCoordinates(latitudeA, longitudeA);
+  if (errorA) {
+    pathError.textContent = `Точка А: ${errorA}`;
+    return;
+  }
+
+  const errorB = validateCoordinates(latitudeB, longitudeB);
+  if (errorB) {
+    pathError.textContent = `Точка Б: ${errorB}`;
+    return;
+  }
+
+  const distanceKm = calcDistanceKm(Number(latitudeA), Number(longitudeA), Number(latitudeB), Number(longitudeB));
+
+  pathDistance.textContent = distanceKm.toFixed(2);
 });
